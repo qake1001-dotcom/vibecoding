@@ -9,6 +9,11 @@ import io
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import config
+# 登录检查
+if not st.session_state.get("logged_in", False):
+    st.switch_page("pages/00_登录.py")
+    st.stop()
+
 from core.db_manager import db
 from utils.excel_handler import ExcelHandler
 from utils.csv_handler import CSVHandler

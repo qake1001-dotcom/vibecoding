@@ -13,6 +13,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import config
+# 登录检查
+if not st.session_state.get("logged_in", False):
+    st.switch_page("pages/00_登录.py")
+    st.stop()
+
 from core.db_manager import db
 
 # ─────────────────────────────────────────────
@@ -97,7 +102,7 @@ with info_col1:
 
 with info_col2:
     st.info("**默认管理员**: " + config.DEFAULT_ADMIN_USERNAME)
-    st.info("**默认密码**: " + config.DEFAULT_ADMIN_PASSWORD)
+    st.info("**默认密码**: 首次登录后请立即修改")
     st.warning("⚠️ 首次登录后请修改默认密码")
 
 # ─────────────────────────────────────────────

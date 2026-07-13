@@ -5,6 +5,14 @@
 所有路径、默认值、主题色等都在这里定义，避免硬编码。
 """
 
+# 加载 .env 环境变量
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    # 如果没有 python-dotenv，使用 os.environ.get
+    pass
+
 import os
 from pathlib import Path
 
@@ -19,8 +27,8 @@ DB_NAME = "sims.db"
 DB_PATH = str(DATA_DIR / DB_NAME)
 
 # 默认管理员账号
-DEFAULT_ADMIN_USERNAME = "admin"
-DEFAULT_ADMIN_PASSWORD = "admin123"
+DEFAULT_ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+DEFAULT_ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
 
 # Streamlit 页面配置
 PAGE_TITLE = "学生信息管理系统"
@@ -28,8 +36,8 @@ PAGE_ICON = "🎓"
 PAGE_LAYOUT = "centered"
 
 # 主题色
-THEME_PRIMARY_COLOR = "#1E88E5"
-THEME_SECONDARY_COLOR = "#43A047"
+THEME_PRIMARY_COLOR = os.getenv("THEME_PRIMARY_COLOR", "#1E88E5")
+THEME_SECONDARY_COLOR = os.getenv("THEME_SECONDARY_COLOR", "#43A047")
 THEME_BACKGROUND_COLOR = "#FAFAFA"
 THEME_TEXT_COLOR = "#212121"
 

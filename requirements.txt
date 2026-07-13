@@ -8,6 +8,9 @@ pyecharts>=2.0.0
 plotly>=5.0.0
 matplotlib>=3.7.0
 
+# --- 环境变量 ---
+python-dotenv>=1.0.0
+
 # --- Excel 处理 ---
 openpyxl>=3.1.0
 xlsxwriter>=3.1.0
