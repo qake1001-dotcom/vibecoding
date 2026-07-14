@@ -112,7 +112,7 @@ class Validators:
         return True, ""
 
     @staticmethod
-    def validate_score(score) -> Tuple[bool, str]:
+    def validate_score(score) -> tuple[bool, str]:
         """
         校验成绩数值。
 
@@ -133,7 +133,7 @@ class Validators:
             return False, "成绩必须是数字"
 
     @staticmethod
-    def validate_all_student(data: dict) -> Tuple[bool, List[str]]:
+    def validate_all_student(data: dict) -> tuple[bool, list[str]]:
         """
         批量校验学生数据所有字段。
 

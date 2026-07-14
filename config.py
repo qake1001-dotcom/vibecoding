@@ -23,12 +23,12 @@ BACKUP_DIR = DATA_DIR / "backups"
 IMPORT_DIR = DATA_DIR / "imports"
 
 # 数据库配置
-DB_NAME = "sims.db"
-DB_PATH = str(DATA_DIR / DB_NAME)
+DB_NAME: str = "sims.db"
+DB_PATH: str = str(DATA_DIR / DB_NAME)
 
 # 默认管理员账号
 DEFAULT_ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
-DEFAULT_ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
+DEFAULT_ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "admin123")
 
 # Streamlit 页面配置
 PAGE_TITLE = "学生信息管理系统"
@@ -42,23 +42,23 @@ THEME_BACKGROUND_COLOR = "#FAFAFA"
 THEME_TEXT_COLOR = "#212121"
 
 # 分页与表格配置
-DEFAULT_PAGE_SIZE = 20
-MAX_PAGE_SIZE = 100
+DEFAULT_PAGE_SIZE: int = 20
+MAX_PAGE_SIZE: int = 100
 TABLE_ROW_HEIGHT = 50
 
 # 成绩配置
-DEFAULT_FULL_SCORE = 100
-PASSING_SCORE_RATIO = 0.6
+DEFAULT_FULL_SCORE: int = 100
+PASSING_SCORE_RATIO: float = 0.6
 
 # 导入导出配置
 ALLOWED_IMPORT_EXTENSIONS = [".xlsx", ".xls", ".csv"]
 MAX_IMPORT_FILE_SIZE = 10 * 1024 * 1024
 
 # 备份配置
-BACKUP_AUTO_ENABLED = True
-BACKUP_MAX_COUNT = 10
+BACKUP_AUTO_ENABLED: bool = True
+BACKUP_MAX_COUNT: int = 10
 
 # 日志配置
 LOG_DIR = PROJECT_ROOT / "logs"
-LOG_LEVEL = "INFO"
+LOG_LEVEL: str = "INFO"
 LOG_FORMAT = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"

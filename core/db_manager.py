@@ -29,7 +29,7 @@ logger = logging.getLogger("db_manager")
 class DatabaseManager:
     """数据库管理器 — 负责连接、建表、事务管理。"""
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str = None) -> None:
         """
         初始化数据库管理器。
 
@@ -42,7 +42,7 @@ class DatabaseManager:
         self._create_tables()
         logger.info(f"数据库初始化完成: {self.db_path}")
 
-    def _ensure_data_dir(self):
+    def _ensure_data_dir(self) -> None:
         """确保数据目录存在。"""
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
 
@@ -201,7 +201,7 @@ class DatabaseManager:
     # 便捷查询方法
     # ─────────────────────────────────────────────
 
-    def execute_query(self, sql: str, params: tuple = ()) -> list:
+    def execute_query(self, sql: str, params: tuple = ()) -> list[dict]:
         """
         执行查询 SQL 并返回所有结果。
 
