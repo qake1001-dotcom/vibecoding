@@ -17,7 +17,7 @@ if not st.session_state.get("logged_in", False):
     st.stop()
 
 from core.db_manager import db
-from models.classroom import ClassroomModel
+from core.classroom_service import classroom_service
 from utils.validators import Validators
 
 # ─────────────────────────────────────────────
@@ -53,7 +53,7 @@ with tab1:
         if submitted:
             if class_name.strip():
                 try:
-                    ClassroomModel.create(class_name.strip())
+                    classroom_service.add_classroom(class_name.strip())
                     st.success(f"班级 '{class_name}' 添加成功！")
                     st.rerun()
                 except Exception as e:
@@ -65,7 +65,7 @@ with tab1:
     
     # 班级列表
     st.subheader("班级列表")
-    classrooms = ClassroomModel.get_all()
+    classrooms = classroom_service.get_all_classrooms()
     
     if classrooms:
         import pandas as pd

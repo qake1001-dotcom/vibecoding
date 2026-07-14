@@ -20,8 +20,8 @@ if not st.session_state.get("logged_in", False):
     st.stop()
 
 from core.db_manager import db
-from models.student import Student
-from models.classroom import ClassroomModel
+from core.student_service import student_service
+from core.classroom_service import classroom_service
 from utils.validators import Validators
 
 # ─────────────────────────────────────────────
@@ -44,7 +44,7 @@ with st.sidebar:
     search_keyword = st.text_input("搜索学号或姓名", "")
     
     # 获取所有班级
-    classrooms = ClassroomModel.get_all()
+    classrooms = classroom_service.get_all_classrooms()
     class_options = [("全部", None)] + [(c["name"], c["id"]) for c in classrooms]
     selected_class_name, selected_class_id = st.selectbox(
         "选择班级", class_options, format_func=lambda x: x[0]
@@ -104,7 +104,7 @@ if st.session_state.get("show_add_form", False):
             else:
                 try:
                     birthday_str = birthday.strftime("%Y-%m-%d") if birthday else ""
-                    Student.create(
+                    student_service.add_student(
                         student_no=student_no.strip(),
                         name=name.strip(),
                         gender=gender,
@@ -128,7 +128,7 @@ st.subheader("📋 学生列表")
 page = st.session_state.get("student_page", 1)
 page_size = config.DEFAULT_PAGE_SIZE
 
-result = Student.get_all(
+result = student_service.get_students(
     page=page,
     page_size=page_size,
     search=search_keyword,

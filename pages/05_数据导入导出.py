@@ -18,8 +18,8 @@ from core.db_manager import db
 from utils.excel_handler import ExcelHandler
 from utils.csv_handler import CSVHandler
 from utils.validators import Validators
-from models.student import Student
-from models.classroom import ClassroomModel
+from core.student_service import student_service
+from core.classroom_service import classroom_service
 
 st.set_page_config(page_title=f"{config.PAGE_TITLE} - 导入导出", page_icon="\U0001f4e5", layout="wide")
 
@@ -104,19 +104,19 @@ with tab1:
 
                             class_id = None
                             if class_name:
-                                classrooms = ClassroomModel.get_all()
+                                classrooms = classroom_service.get_all_classrooms()
                                 matched = [c for c in classrooms if c["name"] == class_name]
                                 if matched:
                                     class_id = matched[0]["id"]
                                 else:
                                     try:
-                                        class_id = ClassroomModel.create(class_name)
+                                        class_id = classroom_service.add_classroom(class_name)
                                         st.info(f"自动创建班级: {class_name}")
                                     except Exception:
                                         pass
 
                             try:
-                                Student.create(
+                                student_service.add_student(
                                     student_no=student_no,
                                     name=name,
                                     gender=gender,
@@ -160,7 +160,7 @@ with tab1:
 with tab2:
     st.subheader("导出学生数据")
 
-    students_result = Student.get_all()
+    students_result = student_service.get_students()
     students = students_result["students"]
 
     if students:
@@ -204,7 +204,7 @@ with tab3:
 
     col1, col2 = st.columns(2)
     with col1:
-        classrooms = ClassroomModel.get_all()
+        classrooms = classroom_service.get_all_classrooms()
         class_options = [("全部", None)] + [(c["name"], c["id"]) for c in classrooms]
         selected_class = st.selectbox("选择班级", class_options, format_func=lambda x: x[0])
     with col2:
