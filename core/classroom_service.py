@@ -6,7 +6,7 @@
 """
 
 import logging
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
 
 from models.classroom import ClassroomModel
 
@@ -20,7 +20,9 @@ class ClassroomService:
     def add_classroom(name: str, description: str = "") -> Dict:
         """添加班级。"""
         try:
-            cid = ClassroomModel.create(name.strip(), description.strip() if description else "")
+            cid = ClassroomModel.create(
+                name.strip(), description.strip() if description else ""
+            )
             return {"success": True, "classroom_id": cid}
         except Exception as e:
             return {"success": False, "error": str(e)}

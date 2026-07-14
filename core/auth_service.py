@@ -6,6 +6,7 @@
 """
 
 import hashlib
+
 import config
 from core.db_manager import db
 
@@ -42,7 +43,7 @@ class AuthService:
         password_hash = AuthService.hash_password(password)
         user = db.execute_query(
             "SELECT id, username, role, created_at FROM users WHERE username = ? AND password_hash = ?",
-            (username, password_hash)
+            (username, password_hash),
         )
         return user[0] if user else None
 
@@ -63,7 +64,7 @@ class AuthService:
         old_hash = AuthService.hash_password(old_password)
         user = db.execute_query(
             "SELECT id FROM users WHERE username = ? AND password_hash = ?",
-            (username, old_hash)
+            (username, old_hash),
         )
         if not user:
             return False
@@ -71,8 +72,7 @@ class AuthService:
         # 更新为新密码
         new_hash = AuthService.hash_password(new_password)
         db.execute_write(
-            "UPDATE users SET password_hash = ? WHERE id = ?",
-            (new_hash, user[0]["id"])
+            "UPDATE users SET password_hash = ? WHERE id = ?", (new_hash, user[0]["id"])
         )
         return True
 
@@ -85,12 +85,14 @@ class AuthService:
             已登录返回 True
         """
         import streamlit as st
+
         return st.session_state.get("logged_in", False)
 
     @staticmethod
     def logout():
         """清除登录状态。"""
         import streamlit as st
+
         st.session_state["logged_in"] = False
         st.session_state["username"] = None
         st.session_state["role"] = None
@@ -108,6 +110,7 @@ class AuthService:
                 st.switch_page("pages/00_登录.py")
                 return
             return func(*args, **kwargs)
+
         return wrapper
 
     @staticmethod
@@ -125,6 +128,7 @@ class AuthService:
                 st.error("权限不足：需要管理员权限")
                 st.stop()
             return func(*args, **kwargs)
+
         return wrapper
 
 

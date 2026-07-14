@@ -5,9 +5,10 @@
 定义成绩表的结构和操作接口。
 """
 
-from typing import Optional
 import sys
 from pathlib import Path
+from typing import Optional
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from core.db_manager import db
 
@@ -16,8 +17,14 @@ class ScoreModel:
     """成绩数据模型。"""
 
     @staticmethod
-    def create(student_id: int, subject_id: int, score: float,
-               exam_date: str = "", exam_name: str = "", teacher: str = "") -> int:
+    def create(
+        student_id: int,
+        subject_id: int,
+        score: float,
+        exam_date: str = "",
+        exam_name: str = "",
+        teacher: str = "",
+    ) -> int:
         """
         录入成绩。
 
@@ -36,11 +43,18 @@ class ScoreModel:
             INSERT INTO scores (student_id, subject_id, score, exam_date, exam_name, teacher)
             VALUES (?, ?, ?, ?, ?, ?)
         """
-        return db.execute_insert(sql, (student_id, subject_id, score, exam_date, exam_name, teacher))
+        return db.execute_insert(
+            sql, (student_id, subject_id, score, exam_date, exam_name, teacher)
+        )
 
     @staticmethod
-    def update(score_id: int, score: float = None, exam_name: str = None,
-               exam_date: str = None, teacher: str = None) -> bool:
+    def update(
+        score_id: int,
+        score: float = None,
+        exam_name: str = None,
+        exam_date: str = None,
+        teacher: str = None,
+    ) -> bool:
         """
         修改成绩。
 
@@ -98,7 +112,7 @@ class ScoreModel:
                 "JOIN subjects sub ON s.subject_id = sub.id "
                 "WHERE s.student_id = ? "
                 "ORDER BY s.exam_date DESC",
-                (student_id, subject_id)
+                (student_id, subject_id),
             )
         else:
             return db.execute_query(
@@ -108,7 +122,7 @@ class ScoreModel:
                 "JOIN subjects sub ON s.subject_id = sub.id "
                 "WHERE s.student_id = ? "
                 "ORDER BY s.exam_date DESC",
-                (student_id,)
+                (student_id,),
             )
 
     @staticmethod
@@ -153,6 +167,6 @@ class ScoreModel:
             "SELECT COUNT(*) as cnt, AVG(score) as avg_score, "
             "MIN(score) as min_score, MAX(score) as max_score "
             "FROM scores WHERE student_id = ?",
-            (student_id,)
+            (student_id,),
         )
         return result[0] if result else {}

@@ -1,7 +1,9 @@
 import sys
+
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent.parent))
 
 from core.auth_service import AuthService
+
 
 class TestAuthService:
     def test_hash_password_consistency(self):

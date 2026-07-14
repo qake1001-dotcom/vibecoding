@@ -7,6 +7,7 @@
 
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from core.db_manager import db
 
@@ -28,7 +29,7 @@ class ClassroomModel:
         """
         return db.execute_insert(
             "INSERT INTO classrooms (name, description) VALUES (?, ?)",
-            (name, description)
+            (name, description),
         )
 
     @staticmethod
@@ -61,10 +62,9 @@ class ClassroomModel:
         Returns:
             是否删除成功
         """
-        return db.execute_write(
-            "DELETE FROM classrooms WHERE id = ?",
-            (classroom_id,)
-        ) > 0
+        return (
+            db.execute_write("DELETE FROM classrooms WHERE id = ?", (classroom_id,)) > 0
+        )
 
     @staticmethod
     def get_all() -> list:
@@ -84,7 +84,7 @@ class ClassroomModel:
             "FROM classrooms c "
             "LEFT JOIN students s ON c.id = s.class_id "
             "WHERE c.id = ? GROUP BY c.id",
-            (classroom_id,)
+            (classroom_id,),
         )
         return results[0] if results else None
 
@@ -93,5 +93,5 @@ class ClassroomModel:
         """搜索班级。"""
         return db.execute_query(
             "SELECT * FROM classrooms WHERE name LIKE ? OR description LIKE ?",
-            (f"%{keyword}%", f"%{keyword}%")
+            (f"%{keyword}%", f"%{keyword}%"),
         )

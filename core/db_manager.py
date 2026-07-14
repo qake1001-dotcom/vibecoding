@@ -5,12 +5,12 @@ SQLite 数据库连接管理与表结构初始化。
 所有数据库操作都通过此类进行，确保连接复用和事务安全。
 """
 
-import sqlite3
-import os
 import logging
+import os
+import sqlite3
 from contextlib import contextmanager
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 import config
 
@@ -20,8 +20,8 @@ logging.basicConfig(
     format=config.LOG_FORMAT,
     handlers=[
         logging.FileHandler(config.LOG_DIR / "sims.log", encoding="utf-8"),
-        logging.StreamHandler()
-    ]
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger("db_manager")
 
@@ -56,7 +56,7 @@ class DatabaseManager:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row  # 支持字典式访问
         conn.execute("PRAGMA foreign_keys = ON")  # 启用外键约束
-        conn.execute("PRAGMA journal_mode = WAL")   # 使用 WAL 模式提升并发性能
+        conn.execute("PRAGMA journal_mode = WAL")  # 使用 WAL 模式提升并发性能
         conn.execute("PRAGMA synchronous = NORMAL")  # 平衡性能与安全
         logger.debug(f"数据库连接已建立: {self.db_path}")
         return conn
@@ -154,8 +154,12 @@ class DatabaseManager:
         """)
         # 创建索引加速查询
         conn.execute("CREATE INDEX IF NOT EXISTS idx_students_name ON students(name)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_students_class ON students(class_id)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_students_no ON students(student_no)")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_students_class ON students(class_id)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_students_no ON students(student_no)"
+        )
         logger.debug("学生表已创建/确认存在")
 
     def _create_scores_table(self, conn: sqlite3.Connection):
@@ -175,14 +179,19 @@ class DatabaseManager:
             )
         """)
         # 创建索引加速查询
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_scores_student ON scores(student_id)")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_scores_subject ON scores(subject_id)")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_scores_student ON scores(student_id)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_scores_subject ON scores(subject_id)"
+        )
         conn.execute("CREATE INDEX IF NOT EXISTS idx_scores_exam ON scores(exam_date)")
         logger.debug("成绩表已创建/确认存在")
 
     def _create_default_admin(self, conn: sqlite3.Connection):
         """创建默认管理员账号（如果不存在）。"""
         import hashlib
+
         salt = "sims_default_salt_2026"
         password_hash = hashlib.sha256(
             (config.DEFAULT_ADMIN_PASSWORD + salt).encode("utf-8")
@@ -191,7 +200,7 @@ class DatabaseManager:
         try:
             conn.execute(
                 "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
-                (config.DEFAULT_ADMIN_USERNAME, password_hash, "admin")
+                (config.DEFAULT_ADMIN_USERNAME, password_hash, "admin"),
             )
             logger.info(f"默认管理员账号已创建: {config.DEFAULT_ADMIN_USERNAME}")
         except sqlite3.IntegrityError:
@@ -258,7 +267,7 @@ class DatabaseManager:
         """
         result = self.execute_query(
             "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
-            (table_name,)
+            (table_name,),
         )
         return len(result) > 0
 

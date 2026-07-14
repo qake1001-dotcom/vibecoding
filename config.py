@@ -8,6 +8,7 @@
 # 加载 .env 环境变量
 try:
     from dotenv import load_dotenv
+
     load_dotenv()
 except ImportError:
     # 如果没有 python-dotenv，使用 os.environ.get

@@ -7,6 +7,7 @@
 
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from core.db_manager import db
 
@@ -29,7 +30,7 @@ class UserModel:
         """
         return db.execute_insert(
             "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
-            (username, password_hash, role)
+            (username, password_hash, role),
         )
 
     @staticmethod
@@ -46,7 +47,7 @@ class UserModel:
         """
         results = db.execute_query(
             "SELECT * FROM users WHERE username = ? AND password_hash = ?",
-            (username, password_hash)
+            (username, password_hash),
         )
         return results[0] if results else None
 
@@ -55,7 +56,7 @@ class UserModel:
         """根据用户名查询用户。"""
         results = db.execute_query(
             "SELECT id, username, role, created_at FROM users WHERE username = ?",
-            (username,)
+            (username,),
         )
         return results[0] if results else None
 
@@ -78,10 +79,10 @@ class UserModel:
         Returns:
             是否更新成功
         """
-        return db.execute_write(
-            "UPDATE users SET role = ? WHERE id = ?",
-            (role, user_id)
-        ) > 0
+        return (
+            db.execute_write("UPDATE users SET role = ? WHERE id = ?", (role, user_id))
+            > 0
+        )
 
     @staticmethod
     def delete(user_id: int) -> bool:
@@ -94,7 +95,4 @@ class UserModel:
         Returns:
             是否删除成功
         """
-        return db.execute_write(
-            "DELETE FROM users WHERE id = ?",
-            (user_id,)
-        ) > 0
+        return db.execute_write("DELETE FROM users WHERE id = ?", (user_id,)) > 0

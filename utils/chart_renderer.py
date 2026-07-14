@@ -6,8 +6,9 @@
 """
 
 import logging
-from typing import List, Dict, Optional
 from pathlib import Path
+from typing import Dict, List, Optional
+
 import config
 
 logger = logging.getLogger("chart_renderer")
@@ -17,8 +18,14 @@ class ChartRenderer:
     """图表渲染器。"""
 
     @staticmethod
-    def create_bar_chart(title: str, x_data: List[str], y_data: List[float],
-                         y_title: str = "数值", width: int = 800, height: int = 450) -> str:
+    def create_bar_chart(
+        title: str,
+        x_data: List[str],
+        y_data: List[float],
+        y_title: str = "数值",
+        width: int = 800,
+        height: int = 450,
+    ) -> str:
         """
         创建柱状图，返回 HTML 字符串。
 
@@ -37,8 +44,11 @@ class ChartRenderer:
         from pyecharts.charts import Bar
 
         bar = (
-            Bar(init_opts=opts.InitOpts(width=f"{width}px", height=f"{height}px",
-                                        page_title=title))
+            Bar(
+                init_opts=opts.InitOpts(
+                    width=f"{width}px", height=f"{height}px", page_title=title
+                )
+            )
             .add_xaxis(x_data)
             .add_yaxis("", y_data, label_opts=opts.LabelOpts(is_show=True))
             .set_global_opts(
@@ -73,7 +83,9 @@ class ChartRenderer:
             .add("", [[d["name"], d["value"]] for d in data])
             .set_global_opts(
                 title_opts=opts.TitleOpts(title=title),
-                legend_opts=opts.LegendOpts(orient="vertical", pos_top="15%", pos_left="2%"),
+                legend_opts=opts.LegendOpts(
+                    orient="vertical", pos_top="15%", pos_left="2%"
+                ),
             )
             .set_series_opts(label_opts=opts.LabelOpts(formatter="{b}: {d}%"))
         )
@@ -93,14 +105,19 @@ class ChartRenderer:
             Base64 编码的图片字符串（供 st.image 使用）
         """
         import matplotlib
-        import matplotlib
+
         matplotlib.use("Agg")  # 非交互式后端
         # 配置中文字体
-        matplotlib.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'WenQuanYi Micro Hei']
+        matplotlib.rcParams['font.sans-serif'] = [
+            'SimHei',
+            'Microsoft YaHei',
+            'WenQuanYi Micro Hei',
+        ]
         matplotlib.rcParams['axes.unicode_minus'] = False
-        import matplotlib.pyplot as plt
         import base64
         from io import BytesIO
+
+        import matplotlib.pyplot as plt
 
         fig, ax = plt.subplots(figsize=(10, 5))
         ax.hist(data, bins=bins, color="#1E88E5", edgecolor="white", alpha=0.7)

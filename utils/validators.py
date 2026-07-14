@@ -5,10 +5,10 @@
 所有函数都是无状态的纯函数。
 """
 
-import re
 import logging
-from typing import Tuple, List
+import re
 from datetime import datetime
+from typing import List, Tuple
 
 logger = logging.getLogger("validators")
 

@@ -7,10 +7,10 @@
 """
 
 import logging
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
 
-from models.student import Student
 from models.classroom import ClassroomModel
+from models.student import Student
 from utils.validators import Validators
 
 logger = logging.getLogger("student_service")
@@ -20,9 +20,15 @@ class StudentService:
     """学生业务服务。"""
 
     @staticmethod
-    def add_student(student_no: str, name: str, gender: str = "",
-                    birthday: str = "", class_name: str = None,
-                    phone: str = "", address: str = "") -> Dict:
+    def add_student(
+        student_no: str,
+        name: str,
+        gender: str = "",
+        birthday: str = "",
+        class_name: str = None,
+        phone: str = "",
+        address: str = "",
+    ) -> Dict:
         """
         添加学生（含完整校验）。
 
@@ -41,17 +47,22 @@ class StudentService:
         # 校验所有字段
         errors = []
         ok, msg = Validators.validate_student_no(student_no)
-        if not ok: errors.append(msg)
+        if not ok:
+            errors.append(msg)
         ok, msg = Validators.validate_name(name)
-        if not ok: errors.append(msg)
+        if not ok:
+            errors.append(msg)
         ok, msg = Validators.validate_gender(gender)
-        if not ok: errors.append(msg)
+        if not ok:
+            errors.append(msg)
         if birthday:
             ok, msg = Validators.validate_birthday(birthday)
-            if not ok: errors.append(msg)
+            if not ok:
+                errors.append(msg)
         if phone:
             ok, msg = Validators.validate_phone(phone)
-            if not ok: errors.append(msg)
+            if not ok:
+                errors.append(msg)
 
         if errors:
             logger.warning("学生添加校验失败: %s", errors)
@@ -81,7 +92,7 @@ class StudentService:
                 birthday=birthday,
                 class_id=class_id,
                 phone=phone.strip(),
-                address=address.strip()
+                address=address.strip(),
             )
             logger.info("学生添加成功: %s (ID=%s)", name, sid)
             return {"success": True, "student_id": sid}
@@ -118,15 +129,18 @@ class StudentService:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def get_students(page: int = 1, page_size: int = None,
-                     search: str = "", class_id: int = None) -> Dict:
+    def get_students(
+        page: int = 1, page_size: int = None, search: str = "", class_id: int = None
+    ) -> Dict:
         """
         分页查询学生列表。
 
         Returns:
             {"students": [...], "total": int, "page": int, "page_size": int, "total_pages": int}
         """
-        return Student.get_all(page=page, page_size=page_size, search=search, class_id=class_id)
+        return Student.get_all(
+            page=page, page_size=page_size, search=search, class_id=class_id
+        )
 
     @staticmethod
     def get_student_by_id(student_id: int) -> Optional[Dict]:

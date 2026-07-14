@@ -1,13 +1,17 @@
 import sys
+
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent.parent))
 
-from core.student_service import student_service
 from core.classroom_service import classroom_service
 from core.score_service import score_service
+from core.student_service import student_service
+
 
 class TestStudentService:
     def test_add_and_delete(self):
-        result = student_service.add_student('SVCTEST001', '服务测试', '男', '2008-01-01', '服务测试班')
+        result = student_service.add_student(
+            'SVCTEST001', '服务测试', '男', '2008-01-01', '服务测试班'
+        )
         assert result['success'], result.get('error', '')
         sid = result['student_id']
         del_result = student_service.delete_student(sid)
@@ -26,6 +30,7 @@ class TestStudentService:
         assert 'students' in result
         assert 'total' in result
 
+
 class TestClassroomService:
     def test_add_and_delete(self):
         result = classroom_service.add_classroom('测试班级X')
@@ -37,6 +42,7 @@ class TestClassroomService:
     def test_get_all(self):
         classes = classroom_service.get_all_classrooms()
         assert isinstance(classes, list)
+
 
 class TestScoreService:
     def test_add_invalid_score(self):

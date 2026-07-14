@@ -5,14 +5,16 @@
 展示系统概览、快捷入口和最新数据。
 """
 
-import streamlit as st
 import sys
 from pathlib import Path
+
+import streamlit as st
 
 # 添加项目根目录到路径
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import config
+
 # 登录检查
 if not st.session_state.get("logged_in", False):
     st.switch_page("pages/00_登录.py")
@@ -27,7 +29,7 @@ st.set_page_config(
     page_title=config.PAGE_TITLE,
     page_icon=config.PAGE_ICON,
     layout=config.PAGE_LAYOUT,
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
 # ─────────────────────────────────────────────

@@ -4,13 +4,15 @@
 班级统计、成绩分布、科目对比等可视化分析。
 """
 
-import streamlit as st
 import sys
 from pathlib import Path
+
+import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import config
+
 # 登录检查
 if not st.session_state.get("logged_in", False):
     st.switch_page("pages/00_登录.py")
@@ -24,9 +26,7 @@ from utils.chart_renderer import ChartRenderer
 # 页面配置
 # ─────────────────────────────────────────────
 st.set_page_config(
-    page_title=f"{config.PAGE_TITLE} - 统计分析",
-    page_icon="📊",
-    layout="wide"
+    page_title=f"{config.PAGE_TITLE} - 统计分析", page_icon="📊", layout="wide"
 )
 
 st.title("📊 统计分析")
@@ -86,28 +86,22 @@ try:
         GROUP BY sub.id
         ORDER BY avg_score DESC
     """)
-    
+
     if subject_avg:
         names = [s["subject_name"] for s in subject_avg]
         avgs = [float(s["avg_score"]) for s in subject_avg]
         counts = [s["record_count"] for s in subject_avg]
-        
+
         # 柱状图
         html = ChartRenderer.create_bar_chart(
-            title="各科平均分统计",
-            x_data=names,
-            y_data=avgs,
-            y_title="平均分"
+            title="各科平均分统计", x_data=names, y_data=avgs, y_title="平均分"
         )
         st.components.v1.html(html, height=450)
-        
+
         # 数据表格
         import pandas as pd
-        df = pd.DataFrame({
-            "科目": names,
-            "平均分": avgs,
-            "记录数": counts
-        })
+
+        df = pd.DataFrame({"科目": names, "平均分": avgs, "记录数": counts})
         st.dataframe(df, use_container_width=True, hide_index=True)
     else:
         st.info("暂无成绩数据，无法生成统计图表。")
@@ -125,21 +119,25 @@ try:
     all_scores = db.execute_query("SELECT score FROM scores WHERE score IS NOT NULL")
     if all_scores:
         score_values = [float(s["score"]) for s in all_scores]
-        
+
         stats_col1, stats_col2, stats_col3, stats_col4 = st.columns(4)
         with stats_col1:
             st.metric("最高分", max(score_values))
         with stats_col2:
             st.metric("最低分", min(score_values))
         with stats_col3:
-            st.metric("平均分", round(sum(score_values)/len(score_values), 1))
+            st.metric("平均分", round(sum(score_values) / len(score_values), 1))
         with stats_col4:
             st.metric("总记录数", len(score_values))
-        
+
         # 生成直方图
         import base64
-        img_b64 = ChartRenderer.create_histogram("成绩分布直方图", score_values, bins=10)
+
+        img_b64 = ChartRenderer.create_histogram(
+            "成绩分布直方图", score_values, bins=10
+        )
         import streamlit.components.v1 as components
+
         st.image(f"data:image/png;base64,{img_b64}", use_container_width=True)
     else:
         st.info("暂无成绩数据，无法生成分布图。")

@@ -5,10 +5,11 @@
 定义学生表的结构和操作接口。
 """
 
+import sys
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Optional
-import sys
+
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent.parent))
 from core.db_manager import db
 
@@ -16,14 +17,15 @@ from core.db_manager import db
 @dataclass
 class Student:
     """学生数据类。"""
+
     id: Optional[int] = None
-    student_no: str = ""           # 学号
-    name: str = ""                 # 姓名
-    gender: str = ""               # 性别（男/女）
-    birthday: Optional[date] = None # 出生日期
+    student_no: str = ""  # 学号
+    name: str = ""  # 姓名
+    gender: str = ""  # 性别（男/女）
+    birthday: Optional[date] = None  # 出生日期
     class_id: Optional[int] = None  # 班级 ID
-    phone: str = ""                # 联系电话
-    address: str = ""              # 家庭住址
+    phone: str = ""  # 联系电话
+    address: str = ""  # 家庭住址
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
 
@@ -32,9 +34,15 @@ class Student:
     # ─────────────────────────────────────────────
 
     @staticmethod
-    def create(student_no: str, name: str, gender: str = "",
-               birthday: str = "", class_id: int = None,
-               phone: str = "", address: str = "") -> int:
+    def create(
+        student_no: str,
+        name: str,
+        gender: str = "",
+        birthday: str = "",
+        class_id: int = None,
+        phone: str = "",
+        address: str = "",
+    ) -> int:
         """
         创建新学生记录。
 
@@ -54,7 +62,9 @@ class Student:
             INSERT INTO students (student_no, name, gender, birthday, class_id, phone, address)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """
-        return db.execute_insert(sql, (student_no, name, gender, birthday, class_id, phone, address))
+        return db.execute_insert(
+            sql, (student_no, name, gender, birthday, class_id, phone, address)
+        )
 
     @staticmethod
     def update(student_id: int, **kwargs) -> bool:
@@ -69,7 +79,9 @@ class Student:
             是否更新成功
         """
         allowed_fields = {"name", "gender", "birthday", "class_id", "phone", "address"}
-        filtered = {k: v for k, v in kwargs.items() if k in allowed_fields and v is not None}
+        filtered = {
+            k: v for k, v in kwargs.items() if k in allowed_fields and v is not None
+        }
         if not filtered:
             return False
 
@@ -103,14 +115,13 @@ class Student:
         Returns:
             学生字典，不存在则返回 None
         """
-        results = db.execute_query(
-            "SELECT * FROM students WHERE id = ?", (student_id,)
-        )
+        results = db.execute_query("SELECT * FROM students WHERE id = ?", (student_id,))
         return results[0] if results else None
 
     @staticmethod
-    def get_all(page: int = 1, page_size: int = None,
-                search: str = "", class_id: int = None) -> dict:
+    def get_all(
+        page: int = 1, page_size: int = None, search: str = "", class_id: int = None
+    ) -> dict:
         """
         分页查询学生列表，支持搜索和筛选。
 
@@ -125,6 +136,7 @@ class Student:
         """
         if page_size is None:
             import config
+
             page_size = config.DEFAULT_PAGE_SIZE
 
         # 构建查询条件
@@ -164,7 +176,7 @@ class Student:
             "total": total,
             "page": page,
             "page_size": page_size,
-            "total_pages": (total + page_size - 1) // page_size if page_size > 0 else 0
+            "total_pages": (total + page_size - 1) // page_size if page_size > 0 else 0,
         }
 
     @staticmethod
@@ -179,8 +191,7 @@ class Student:
             学生列表
         """
         return db.execute_query(
-            "SELECT * FROM students WHERE class_id = ? ORDER BY student_no",
-            (class_id,)
+            "SELECT * FROM students WHERE class_id = ? ORDER BY student_no", (class_id,)
         )
 
     @staticmethod
@@ -198,5 +209,5 @@ class Student:
             "SELECT s.*, c.name as class_name FROM students s "
             "LEFT JOIN classrooms c ON s.class_id = c.id "
             "WHERE s.student_no LIKE ? OR s.name LIKE ?",
-            (f"%{keyword}%", f"%{keyword}%")
+            (f"%{keyword}%", f"%{keyword}%"),
         )

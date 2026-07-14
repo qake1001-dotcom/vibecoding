@@ -8,7 +8,7 @@ Excel 文件处理工具。
 import io
 import logging
 from pathlib import Path
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
 
 import pandas as pd
 
@@ -67,7 +67,9 @@ class ExcelHandler:
         df = pd.DataFrame(students)
         # 移除内部字段
         remove_cols = ["id", "created_at", "updated_at"]
-        df = df.drop(columns=[c for c in remove_cols if c in df.columns], errors="ignore")
+        df = df.drop(
+            columns=[c for c in remove_cols if c in df.columns], errors="ignore"
+        )
 
         with pd.ExcelWriter(file_path, engine="openpyxl") as writer:
             df.to_excel(writer, index=False, sheet_name="学生名单")
@@ -84,7 +86,9 @@ class ExcelHandler:
         """
         df = pd.DataFrame(scores)
         remove_cols = ["id", "created_at"]
-        df = df.drop(columns=[c for c in remove_cols if c in df.columns], errors="ignore")
+        df = df.drop(
+            columns=[c for c in remove_cols if c in df.columns], errors="ignore"
+        )
 
         with pd.ExcelWriter(file_path, engine="openpyxl") as writer:
             df.to_excel(writer, index=False, sheet_name="成绩表")

@@ -6,7 +6,7 @@
 """
 
 import logging
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
 
 from models.score import ScoreModel
 from utils.validators import Validators
@@ -18,8 +18,14 @@ class ScoreService:
     """成绩业务服务。"""
 
     @staticmethod
-    def add_score(student_id: int, subject_id: int, score: float,
-                  exam_date: str = "", exam_name: str = "", teacher: str = "") -> Dict:
+    def add_score(
+        student_id: int,
+        subject_id: int,
+        score: float,
+        exam_date: str = "",
+        exam_name: str = "",
+        teacher: str = "",
+    ) -> Dict:
         """
         录入成绩。
 
@@ -31,7 +37,9 @@ class ScoreService:
             return {"success": False, "error": msg}
 
         try:
-            sid = ScoreModel.create(student_id, subject_id, score, exam_date, exam_name, teacher)
+            sid = ScoreModel.create(
+                student_id, subject_id, score, exam_date, exam_name, teacher
+            )
             return {"success": True, "score_id": sid}
         except Exception as e:
             return {"success": False, "error": str(e)}
@@ -51,7 +59,9 @@ class ScoreService:
         return ScoreModel.get_by_student(student_id)
 
     @staticmethod
-    def get_scores_by_class(class_id: int, subject_id: int, exam_name: str = "") -> List[Dict]:
+    def get_scores_by_class(
+        class_id: int, subject_id: int, exam_name: str = ""
+    ) -> List[Dict]:
         """查询某班级某科目的成绩。"""
         return ScoreModel.get_by_class(class_id, subject_id, exam_name)
 
