@@ -15,12 +15,20 @@ import config
 
 # 登录检查
 if not st.session_state.get("logged_in", False):
-    st.switch_page("pages/00_登录.py")
+    st.switch_page(config.LOGIN_PAGE)
     st.stop()
 
+from core.auth_service import PERMISSION_SUBJECT_WRITE, AuthService
 from core.classroom_service import classroom_service
-from core.db_manager import db
-from utils.validators import Validators
+from core.monitoring_service import monitoring_service
+from core.subject_service import subject_service
+from core.system_service import system_service
+
+actor_role = st.session_state.get("role")
+actor_username = st.session_state.get("username")
+if not AuthService.has_permission(actor_role, PERMISSION_SUBJECT_WRITE):
+    st.error("权限不足：系统设置仅限管理员")
+    st.stop()
 
 # ─────────────────────────────────────────────
 # 页面配置
@@ -35,8 +43,8 @@ st.markdown("---")
 # ══════════════════════════════════════════════
 # 标签页
 # ══════════════════════════════════════════════
-tab1, tab2, tab3, tab4 = st.tabs(
-    ["🏫 班级管理", "📚 科目管理", "💾 数据备份", "ℹ️ 关于系统"]
+tab1, tab2, tab3, tab4, tab5 = st.tabs(
+    ["🏫 班级管理", "📚 科目管理", "💾 数据备份", "运维告警", "ℹ️ 关于系统"]
 )
 
 # ─────────────────────────────────────────────
@@ -46,20 +54,23 @@ with tab1:
     st.subheader("班级管理")
 
     with st.form("add_classroom_form"):
-        col1, col2 = st.columns([3, 1])
-        with col1:
-            class_name = st.text_input("班级名称", placeholder="如：高三(1)班")
-        with col2:
-            submitted = st.form_submit_button("➕ 添加", type="primary")
+        class_name = st.text_input("班级名称", placeholder="如：高三(1)班")
+        submitted = st.form_submit_button(
+            "➕ 添加班级", type="primary", width="stretch"
+        )
 
         if submitted:
             if class_name.strip():
-                try:
-                    classroom_service.add_classroom(class_name.strip())
+                result = classroom_service.add_classroom(
+                    class_name.strip(),
+                    actor_role=actor_role,
+                    actor_username=actor_username,
+                )
+                if result["success"]:
                     st.success(f"班级 '{class_name}' 添加成功！")
                     st.rerun()
-                except Exception as e:
-                    st.error(f"添加失败: {e}")
+                else:
+                    st.error(result["error"])
             else:
                 st.error("班级名称不能为空")
 
@@ -83,7 +94,7 @@ with tab1:
                 for c in classrooms
             ]
         )
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
     else:
         st.info("暂无班级数据。")
 
@@ -94,27 +105,27 @@ with tab2:
     st.subheader("科目管理")
 
     with st.form("add_subject_form"):
-        col1, col2, col3 = st.columns([3, 2, 1])
-        with col1:
-            subject_name = st.text_input("科目名称", placeholder="如：数学")
-        with col2:
-            full_score = st.number_input(
-                "满分", min_value=1, max_value=1000, value=150, step=1
-            )
-        with col3:
-            submitted = st.form_submit_button("➕ 添加", type="primary")
+        subject_name = st.text_input("科目名称", placeholder="如：数学")
+        full_score = st.number_input(
+            "满分", min_value=1, max_value=1000, value=150, step=1
+        )
+        submitted = st.form_submit_button(
+            "➕ 添加科目", type="primary", width="stretch"
+        )
 
         if submitted:
             if subject_name.strip():
-                try:
-                    db.execute_insert(
-                        "INSERT INTO subjects (name, full_score) VALUES (?, ?)",
-                        (subject_name.strip(), full_score),
-                    )
+                result = subject_service.add_subject(
+                    subject_name,
+                    full_score,
+                    actor_role=actor_role,
+                    actor_username=actor_username,
+                )
+                if result["success"]:
                     st.success(f"科目 '{subject_name}' 添加成功！")
                     st.rerun()
-                except Exception as e:
-                    st.error(f"添加失败: {e}")
+                else:
+                    st.error(result["error"])
             else:
                 st.error("科目名称不能为空")
 
@@ -122,7 +133,7 @@ with tab2:
 
     # 科目列表
     st.subheader("科目列表")
-    subjects = db.execute_query("SELECT * FROM subjects ORDER BY name")
+    subjects = subject_service.get_all_subjects()
 
     if subjects:
         import pandas as pd
@@ -133,7 +144,7 @@ with tab2:
                 for s in subjects
             ]
         )
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
     else:
         st.info("暂无科目数据。")
 
@@ -142,27 +153,53 @@ with tab2:
 # ─────────────────────────────────────────────
 with tab3:
     st.subheader("数据备份与恢复")
+    restore_success_message = st.session_state.pop("restore_success_message", None)
+    if restore_success_message:
+        st.success(restore_success_message)
 
     col1, col2 = st.columns(2)
 
     with col1:
-        st.info(f"当前数据库路径：{config.DB_PATH}")
+        st.info("当前数据库已连接")
         if st.button("💾 立即备份", type="primary"):
             try:
-                backup_path = db.backup_database()
+                backup_path = system_service.backup_database(
+                    actor_role=actor_role, actor_username=actor_username
+                )
                 st.success(f"备份成功！文件路径：{backup_path}")
             except Exception as e:
                 st.error(f"备份失败: {e}")
 
     with col2:
         st.warning("⚠️ 恢复备份将覆盖当前数据，请谨慎操作！")
-        st.info("恢复功能开发中...")
+        restore_files = system_service.get_backup_files()
+        selected_backup = st.selectbox(
+            "选择恢复文件",
+            ["请选择"] + [item["filename"] for item in restore_files],
+        )
+        restore_confirmed = st.checkbox("我确认恢复并覆盖当前数据库")
+        if st.button(
+            "恢复数据库",
+            disabled=selected_backup == "请选择" or not restore_confirmed,
+        ):
+            try:
+                restore_result = system_service.restore_database(
+                    selected_backup,
+                    actor_role=actor_role,
+                    actor_username=actor_username,
+                )
+                st.session_state["restore_success_message"] = (
+                    f"恢复成功，操作前备份：{restore_result['pre_restore_backup']}"
+                )
+                st.rerun()
+            except Exception as error:
+                st.error(f"恢复失败：{error}")
 
     st.markdown("---")
 
     # 备份文件列表
     st.subheader("备份文件")
-    backup_files = list(Path(config.BACKUP_DIR).glob("sims_backup_*.db"))
+    backup_files = system_service.get_backup_files()
 
     if backup_files:
         import pandas as pd
@@ -170,21 +207,56 @@ with tab3:
         df = pd.DataFrame(
             [
                 {
-                    "文件名": f.name,
-                    "大小(KB)": round(f.stat().st_size / 1024, 1),
-                    "修改时间": f.stat().st_mtime,
+                    "文件名": file["filename"],
+                    "大小(KB)": file["size_kb"],
+                    "修改时间": file["modified_at"],
                 }
-                for f in sorted(backup_files, reverse=True)
+                for file in backup_files
             ]
         )
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
     else:
         st.info("暂无备份文件。")
 
 # ─────────────────────────────────────────────
-# 关于系统
+# 运维告警
 # ─────────────────────────────────────────────
 with tab4:
+    st.subheader("运维告警")
+    st.caption(
+        f"支付未决 {config.PAYMENT_PENDING_ALERT_MINUTES} 分钟；"
+        f"设备心跳 {config.DEVICE_OFFLINE_ALERT_MINUTES} 分钟；"
+        f"离线额度到期前 {config.OFFLINE_ALLOWANCE_EXPIRY_ALERT_MINUTES} 分钟"
+    )
+    alerts = monitoring_service.list_alerts(actor_role=actor_role)
+    if alerts:
+        import pandas as pd
+
+        severity_names = {"critical": "严重", "warning": "警告"}
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "级别": severity_names[alert.severity],
+                        "领域": alert.domain,
+                        "告警": alert.title,
+                        "详情": alert.detail,
+                        "时间": alert.occurred_at,
+                        "来源": f"{alert.source_type}#{alert.source_id}",
+                    }
+                    for alert in alerts
+                ]
+            ),
+            width="stretch",
+            hide_index=True,
+        )
+    else:
+        st.success("当前没有达到阈值的运维告警。")
+
+# ─────────────────────────────────────────────
+# 关于系统
+# ─────────────────────────────────────────────
+with tab5:
     st.subheader("关于系统")
 
     st.markdown("""
@@ -218,5 +290,5 @@ with tab4:
         st.code(f"Python 版本: {platform.python_version()}")
         st.code(f"SQLite 版本: {sqlite3.sqlite_version}")
     with env_col2:
-        st.code(f"数据库路径: {config.DB_PATH}")
+        st.code("数据库状态: 已连接")
         st.code(f"项目根目录: {config.PROJECT_ROOT}")

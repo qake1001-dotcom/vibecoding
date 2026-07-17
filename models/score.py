@@ -24,6 +24,7 @@ class ScoreModel:
         exam_date: str = "",
         exam_name: str = "",
         teacher: str = "",
+        audit: dict = None,
     ) -> int:
         """
         录入成绩。
@@ -43,9 +44,10 @@ class ScoreModel:
             INSERT INTO scores (student_id, subject_id, score, exam_date, exam_name, teacher)
             VALUES (?, ?, ?, ?, ?, ?)
         """
-        return db.execute_insert(
-            sql, (student_id, subject_id, score, exam_date, exam_name, teacher)
-        )
+        params = (student_id, subject_id, score, exam_date, exam_name, teacher)
+        if audit:
+            return db.execute_audited_insert(sql, params, audit)
+        return db.execute_insert(sql, params)
 
     @staticmethod
     def update(
@@ -54,6 +56,7 @@ class ScoreModel:
         exam_name: str = None,
         exam_date: str = None,
         teacher: str = None,
+        audit: dict = None,
     ) -> bool:
         """
         修改成绩。
@@ -84,13 +87,35 @@ class ScoreModel:
             return False
 
         params.append(score_id)
-        sql = f"UPDATE scores SET {', '.join(fields)} WHERE id = ?"
+        sql = (
+            f"UPDATE scores SET {', '.join(fields)}, updated_at = CURRENT_TIMESTAMP "
+            "WHERE id = ? AND status = 'active'"
+        )
+        if audit:
+            return db.execute_audited_write(sql, tuple(params), audit) > 0
         return db.execute_write(sql, tuple(params)) > 0
 
     @staticmethod
     def delete(score_id: int) -> bool:
-        """删除成绩记录。"""
-        return db.execute_write("DELETE FROM scores WHERE id = ?", (score_id,)) > 0
+        """撤销成绩记录并保留历史。"""
+        return ScoreModel.revoke(score_id, "未提供撤销原因")
+
+    @staticmethod
+    def get_by_id(score_id: int) -> Optional[dict]:
+        """根据 ID 获取成绩记录。"""
+        results = db.execute_query("SELECT * FROM scores WHERE id = ?", (score_id,))
+        return results[0] if results else None
+
+    @staticmethod
+    def revoke(score_id: int, reason: str, audit: dict = None) -> bool:
+        """按原因撤销有效成绩。"""
+        sql = (
+            "UPDATE scores SET status = 'revoked', revoked_at = CURRENT_TIMESTAMP, "
+            "revoke_reason = ? WHERE id = ? AND status = 'active'"
+        )
+        if audit:
+            return db.execute_audited_write(sql, (reason, score_id), audit) > 0
+        return db.execute_write(sql, (reason, score_id)) > 0
 
     @staticmethod
     def get_by_student(student_id: int, subject_id: int = None) -> list:
@@ -110,7 +135,7 @@ class ScoreModel:
                 "FROM scores s "
                 "JOIN students st ON s.student_id = st.id "
                 "JOIN subjects sub ON s.subject_id = sub.id "
-                "WHERE s.student_id = ? "
+                "WHERE s.student_id = ? AND s.subject_id = ? AND s.status = 'active' "
                 "ORDER BY s.exam_date DESC",
                 (student_id, subject_id),
             )
@@ -120,7 +145,7 @@ class ScoreModel:
                 "FROM scores s "
                 "JOIN students st ON s.student_id = st.id "
                 "JOIN subjects sub ON s.subject_id = sub.id "
-                "WHERE s.student_id = ? "
+                "WHERE s.student_id = ? AND s.status = 'active' "
                 "ORDER BY s.exam_date DESC",
                 (student_id,),
             )
@@ -143,7 +168,7 @@ class ScoreModel:
             FROM scores s
             JOIN students st ON s.student_id = st.id
             JOIN subjects sub ON s.subject_id = sub.id
-            WHERE st.class_id = ? AND s.subject_id = ?
+            WHERE st.class_id = ? AND s.subject_id = ? AND s.status = 'active'
         """
         params = [class_id, subject_id]
         if exam_name:
@@ -166,7 +191,7 @@ class ScoreModel:
         result = db.execute_query(
             "SELECT COUNT(*) as cnt, AVG(score) as avg_score, "
             "MIN(score) as min_score, MAX(score) as max_score "
-            "FROM scores WHERE student_id = ?",
+            "FROM scores WHERE student_id = ? AND status = 'active'",
             (student_id,),
         )
         return result[0] if result else {}

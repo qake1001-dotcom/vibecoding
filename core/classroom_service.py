@@ -8,6 +8,8 @@
 import logging
 from typing import Dict, List, Optional
 
+from core.auth_service import PERMISSION_CLASSROOM_WRITE, AuthService
+from core.audit_service import audit_service
 from models.classroom import ClassroomModel
 
 logger = logging.getLogger("classroom_service")
@@ -17,30 +19,69 @@ class ClassroomService:
     """班级业务服务。"""
 
     @staticmethod
-    def add_classroom(name: str, description: str = "") -> Dict:
+    def add_classroom(
+        name: str,
+        description: str = "",
+        *,
+        actor_role: str | None,
+        actor_username: str | None,
+    ) -> Dict:
         """添加班级。"""
         try:
+            AuthService.require_permission(actor_role, PERMISSION_CLASSROOM_WRITE)
+            audit = audit_service.build_entry(
+                actor_username,
+                actor_role,
+                "classroom.create",
+                "classroom",
+                {"name": name.strip()},
+            )
             cid = ClassroomModel.create(
-                name.strip(), description.strip() if description else ""
+                name.strip(), description.strip() if description else "", audit=audit
             )
             return {"success": True, "classroom_id": cid}
         except Exception as e:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def update_classroom(classroom_id: int, **kwargs) -> Dict:
+    def update_classroom(
+        classroom_id: int,
+        *,
+        actor_role: str | None,
+        actor_username: str | None,
+        **kwargs,
+    ) -> Dict:
         """更新班级。"""
         try:
-            ok = ClassroomModel.update(classroom_id, **kwargs)
+            AuthService.require_permission(actor_role, PERMISSION_CLASSROOM_WRITE)
+            audit = audit_service.build_entry(
+                actor_username,
+                actor_role,
+                "classroom.update",
+                "classroom",
+                {"fields": sorted(kwargs)},
+                classroom_id,
+            )
+            ok = ClassroomModel.update(classroom_id, audit=audit, **kwargs)
             return {"success": ok}
         except Exception as e:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def delete_classroom(classroom_id: int) -> Dict:
+    def delete_classroom(
+        classroom_id: int, *, actor_role: str | None, actor_username: str | None
+    ) -> Dict:
         """删除班级。"""
         try:
-            ok = ClassroomModel.delete(classroom_id)
+            AuthService.require_permission(actor_role, PERMISSION_CLASSROOM_WRITE)
+            audit = audit_service.build_entry(
+                actor_username,
+                actor_role,
+                "classroom.delete",
+                "classroom",
+                entity_id=classroom_id,
+            )
+            ok = ClassroomModel.delete(classroom_id, audit=audit)
             return {"success": ok}
         except Exception as e:
             return {"success": False, "error": str(e)}

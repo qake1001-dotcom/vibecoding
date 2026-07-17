@@ -17,10 +17,10 @@ import config
 
 # 登录检查
 if not st.session_state.get("logged_in", False):
-    st.switch_page("pages/00_登录.py")
+    st.switch_page(config.LOGIN_PAGE)
     st.stop()
 
-from core.db_manager import db
+from core.overview_service import overview_service
 
 # ─────────────────────────────────────────────
 # 页面配置
@@ -44,10 +44,11 @@ st.markdown("---")
 col1, col2, col3, col4 = st.columns(4)
 
 try:
-    student_count = db.get_table_count("students")
-    classroom_count = db.get_table_count("classrooms")
-    subject_count = db.get_table_count("subjects")
-    score_count = db.get_table_count("scores")
+    overview_counts = overview_service.get_counts()
+    student_count = overview_counts["students"]
+    classroom_count = overview_counts["classrooms"]
+    subject_count = overview_counts["subjects"]
+    score_count = overview_counts["scores"]
 except Exception:
     student_count = 0
     classroom_count = 0
@@ -73,20 +74,20 @@ st.subheader("⚡ 快捷操作")
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    if st.button("📋 学生管理", use_container_width=True, type="primary"):
-        st.switch_page("pages/02_👨‍🎓_学生管理.py")
+    if st.button("📋 学生管理", width="stretch", type="primary"):
+        st.switch_page(config.PAGE_ROUTES["students"])
 
 with col2:
-    if st.button("📝 成绩管理", use_container_width=True):
-        st.switch_page("pages/03_📝_成绩管理.py")
+    if st.button("📝 成绩管理", width="stretch"):
+        st.switch_page(config.PAGE_ROUTES["scores"])
 
 with col3:
-    if st.button("📊 统计分析", use_container_width=True):
-        st.switch_page("pages/04_📊_统计分析.py")
+    if st.button("📊 统计分析", width="stretch"):
+        st.switch_page(config.PAGE_ROUTES["statistics"])
 
 with col4:
-    if st.button("📥 导入导出", use_container_width=True):
-        st.switch_page("pages/05_📥_数据导入导出.py")
+    if st.button("📥 导入导出", width="stretch"):
+        st.switch_page(config.PAGE_ROUTES["data"])
 
 st.markdown("---")
 
@@ -96,16 +97,10 @@ st.markdown("---")
 st.subheader("ℹ️ 系统信息")
 
 info_col1, info_col2 = st.columns(2)
-
 with info_col1:
     st.info("**版本**: V1.0")
-    st.info("**技术栈**: Streamlit + SQLite + pandas")
-    st.info("**数据库**: " + config.DB_PATH)
-
 with info_col2:
-    st.info("**默认管理员**: " + config.DEFAULT_ADMIN_USERNAME)
-    st.info("**默认密码**: 首次登录后请立即修改")
-    st.warning("⚠️ 首次登录后请修改默认密码")
+    st.info("**技术栈**: Streamlit + SQLite + pandas")
 
 # ─────────────────────────────────────────────
 # 欢迎语

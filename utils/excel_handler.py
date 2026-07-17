@@ -172,7 +172,9 @@ class ExcelHandler:
             DataFrame 对象
         """
         try:
-            df = pd.read_excel(file_obj, engine="openpyxl")
+            extension = Path(getattr(file_obj, "name", "upload.xlsx")).suffix.lower()
+            engine = "xlrd" if extension == ".xls" else "openpyxl"
+            df = pd.read_excel(file_obj, engine=engine)
             logger.info(f"Excel buffer 导入成功, 共 {len(df)} 行")
             return df
         except Exception as e:

@@ -16,7 +16,7 @@ class ClassroomModel:
     """班级数据模型。"""
 
     @staticmethod
-    def create(name: str, description: str = "") -> int:
+    def create(name: str, description: str = "", audit: dict = None) -> int:
         """
         创建班级。
 
@@ -27,13 +27,18 @@ class ClassroomModel:
         Returns:
             新班级 ID
         """
-        return db.execute_insert(
-            "INSERT INTO classrooms (name, description) VALUES (?, ?)",
-            (name, description),
-        )
+        sql = "INSERT INTO classrooms (name, description) VALUES (?, ?)"
+        if audit:
+            return db.execute_audited_insert(sql, (name, description), audit)
+        return db.execute_insert(sql, (name, description))
 
     @staticmethod
-    def update(classroom_id: int, name: str = None, description: str = None) -> bool:
+    def update(
+        classroom_id: int,
+        name: str = None,
+        description: str = None,
+        audit: dict = None,
+    ) -> bool:
         """更新班级信息。"""
         fields = []
         params = []
@@ -49,10 +54,12 @@ class ClassroomModel:
 
         params.append(classroom_id)
         sql = f"UPDATE classrooms SET {', '.join(fields)} WHERE id = ?"
+        if audit:
+            return db.execute_audited_write(sql, tuple(params), audit) > 0
         return db.execute_write(sql, tuple(params)) > 0
 
     @staticmethod
-    def delete(classroom_id: int) -> bool:
+    def delete(classroom_id: int, audit: dict = None) -> bool:
         """
         删除班级（关联学生设为 null）。
 
@@ -62,9 +69,10 @@ class ClassroomModel:
         Returns:
             是否删除成功
         """
-        return (
-            db.execute_write("DELETE FROM classrooms WHERE id = ?", (classroom_id,)) > 0
-        )
+        sql = "DELETE FROM classrooms WHERE id = ?"
+        if audit:
+            return db.execute_audited_write(sql, (classroom_id,), audit) > 0
+        return db.execute_write(sql, (classroom_id,)) > 0
 
     @staticmethod
     def get_all() -> list:
@@ -72,7 +80,7 @@ class ClassroomModel:
         return db.execute_query(
             "SELECT c.*, COUNT(s.id) as student_count "
             "FROM classrooms c "
-            "LEFT JOIN students s ON c.id = s.class_id "
+            "LEFT JOIN students s ON c.id = s.class_id AND s.status = 'active' "
             "GROUP BY c.id ORDER BY c.name"
         )
 
@@ -82,7 +90,7 @@ class ClassroomModel:
         results = db.execute_query(
             "SELECT c.*, COUNT(s.id) as student_count "
             "FROM classrooms c "
-            "LEFT JOIN students s ON c.id = s.class_id "
+            "LEFT JOIN students s ON c.id = s.class_id AND s.status = 'active' "
             "WHERE c.id = ? GROUP BY c.id",
             (classroom_id,),
         )

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Optional
 
-sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent.parent))
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent.parent))
 from core.db_manager import db
 
 
@@ -21,7 +21,7 @@ class Student:
     id: Optional[int] = None
     student_no: str = ""  # 学号
     name: str = ""  # 姓名
-    gender: str = ""  # 性别（男/女）
+    gender: Optional[str] = None  # 性别（男/女）
     birthday: Optional[date] = None  # 出生日期
     class_id: Optional[int] = None  # 班级 ID
     phone: str = ""  # 联系电话
@@ -37,11 +37,12 @@ class Student:
     def create(
         student_no: str,
         name: str,
-        gender: str = "",
-        birthday: str = "",
-        class_id: int = None,
+        gender: Optional[str] = None,
+        birthday: Optional[str] = None,
+        class_id: Optional[int] = None,
         phone: str = "",
         address: str = "",
+        audit: Optional[dict] = None,
     ) -> int:
         """
         创建新学生记录。
@@ -62,12 +63,13 @@ class Student:
             INSERT INTO students (student_no, name, gender, birthday, class_id, phone, address)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """
-        return db.execute_insert(
-            sql, (student_no, name, gender, birthday, class_id, phone, address)
-        )
+        params = (student_no, name, gender, birthday, class_id, phone, address)
+        if audit:
+            return db.execute_audited_insert(sql, params, audit)
+        return db.execute_insert(sql, params)
 
     @staticmethod
-    def update(student_id: int, **kwargs) -> bool:
+    def update(student_id: int, audit: Optional[dict] = None, **kwargs) -> bool:
         """
         更新学生信息。
 
@@ -79,9 +81,7 @@ class Student:
             是否更新成功
         """
         allowed_fields = {"name", "gender", "birthday", "class_id", "phone", "address"}
-        filtered = {
-            k: v for k, v in kwargs.items() if k in allowed_fields and v is not None
-        }
+        filtered = {k: v for k, v in kwargs.items() if k in allowed_fields}
         if not filtered:
             return False
 
@@ -89,12 +89,14 @@ class Student:
         values = list(filtered.values()) + [student_id]
 
         sql = f"UPDATE students SET {set_clause}, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+        if audit:
+            return db.execute_audited_write(sql, tuple(values), audit) > 0
         return db.execute_write(sql, tuple(values)) > 0
 
     @staticmethod
-    def delete(student_id: int) -> bool:
+    def delete(student_id: int, audit: Optional[dict] = None) -> bool:
         """
-        删除学生记录（级联删除成绩）。
+        逻辑停用学生记录并保留历史数据。
 
         Args:
             student_id: 学生 ID
@@ -102,7 +104,14 @@ class Student:
         Returns:
             是否删除成功
         """
-        return db.execute_write("DELETE FROM students WHERE id = ?", (student_id,)) > 0
+        sql = (
+            "UPDATE students SET status = 'inactive', "
+            "deactivated_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP "
+            "WHERE id = ? AND status = 'active'"
+        )
+        if audit:
+            return db.execute_audited_write(sql, (student_id,), audit) > 0
+        return db.execute_write(sql, (student_id,)) > 0
 
     @staticmethod
     def get_by_id(student_id: int) -> Optional[dict]:
@@ -140,7 +149,7 @@ class Student:
             page_size = config.DEFAULT_PAGE_SIZE
 
         # 构建查询条件
-        conditions = []
+        conditions = ["s.status = 'active'"]
         params = []
 
         if search:
@@ -191,7 +200,18 @@ class Student:
             学生列表
         """
         return db.execute_query(
-            "SELECT * FROM students WHERE class_id = ? ORDER BY student_no", (class_id,)
+            "SELECT id, student_no, name, class_id FROM students "
+            "WHERE class_id = ? AND status = 'active' ORDER BY student_no",
+            (class_id,),
+        )
+
+    @staticmethod
+    def get_all_for_export() -> list:
+        """获取包含班级名称的全部学生导出数据。"""
+        return db.execute_query(
+            "SELECT s.*, c.name AS class_name FROM students s "
+            "LEFT JOIN classrooms c ON s.class_id = c.id "
+            "WHERE s.status = 'active' ORDER BY s.student_no"
         )
 
     @staticmethod
@@ -208,6 +228,6 @@ class Student:
         return db.execute_query(
             "SELECT s.*, c.name as class_name FROM students s "
             "LEFT JOIN classrooms c ON s.class_id = c.id "
-            "WHERE s.student_no LIKE ? OR s.name LIKE ?",
+            "WHERE s.status = 'active' AND (s.student_no LIKE ? OR s.name LIKE ?)",
             (f"%{keyword}%", f"%{keyword}%"),
         )

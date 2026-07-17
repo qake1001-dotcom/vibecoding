@@ -2,14 +2,18 @@
 # 安装命令: pip install -r requirements.txt
 
 # --- 核心依赖 ---
-streamlit>=1.30.0
-pandas>=2.0.0
+streamlit>=1.56.0
+pandas>=2.2.0
 pyecharts>=2.0.0
 plotly>=5.0.0
 matplotlib>=3.7.0
 
 # --- 环境变量 ---
 python-dotenv>=1.0.0
+cryptography>=45.0.0
+
+# --- 设备与支付接口 ---
+flask>=3.1.0
 
 # --- Excel 处理 ---
 openpyxl>=3.1.0
@@ -22,4 +26,6 @@ xlrd>=2.0.0
 # --- 打包发布 ---
 pyinstaller>=6.0.0
 reportlab>=4.0.0
-python-docx>=0.8.11
+
+# --- 测试 ---
+pytest>=9.0.0

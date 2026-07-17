@@ -22,6 +22,7 @@ data/*.db
 data/backups/*
 data/imports/*
 data/charts/*
+data/*.xml
 
 # 日志
 logs/
@@ -31,6 +32,7 @@ logs/
 dist/
 build/
 *.spec
+!SIMS.spec
 
 # 环境变量
 .env
