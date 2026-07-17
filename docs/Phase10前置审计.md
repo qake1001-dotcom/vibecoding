@@ -66,6 +66,11 @@ Phase 9 已通过虚拟环境验收，可以开展 Phase 10 候选构建和虚�
 - 第三轮候选通过界面生成 `sims_backup_20260717_210820_165007.simsbak`，密文 SHA-256 为
   `8D09AAF05DC0A841ED1B24CE67CE876B52521AB2A39AF4BFEBECB36885D6A7E8`；在 `build/rc-lock-restore`
   独立恢复后 schema V10、完整性 `ok`、管理员改密状态正确，恢复前保护性备份也验证通过。
+- 已在 `codex/phase10-release-candidate` 创建候选源码提交
+  `930506fb517b21c5d17c603b06920689a9dc24c9`。从该提交构建的候选大小为 147351721 字节，SHA-256 为
+  `A1991EECEFBECC532936CF101C904E3212E1C7835424648C810D9DB8DC2510DF`。
+- 提交构建候选完成健康、登录改密、告警页面、V10、完整性、日志和独立恢复；备份密文 SHA-256 为
+  `925AAE450F380C3F9C634F80B1D99E59E28AAFDB11D9A668317DF7C0577A968D`，保护性备份验证通过。
 
 ## 六、停止条件
 
